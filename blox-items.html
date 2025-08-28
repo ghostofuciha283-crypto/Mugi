@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blox Fruits — Complete Items Guide</title>
+<style>
+  :root{
+    --bg:#071025; --card:#0b1630; --muted:#9fb0c6; --accent:#ffcc00;
+  }
+  body{
+    margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:linear-gradient(180deg,#041021,#071227 60%); color:#e6f2fb; -webkit-font-smoothing:antialiased;
+  }
+  header{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;gap:14px;align-items:center}
+  header h1{margin:0;font-size:20px}
+  .container{max-width:1200px;margin:20px auto;padding:0 14px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .controls input[type="search"]{
+    flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:inherit;
+  }
+  .controls select{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:inherit}
+  .summary{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .card{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 10px 30px rgba(2,8,20,0.7)}
+  .cat-pill{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);font-size:12px;margin-bottom:8px;color:var(--muted)}
+  .title{font-weight:700;margin:6px 0 4px}
+  .small{font-size:13px;color:var(--muted)}
+  .rarity{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.02);display:inline-block;margin-top:8px;color:var(--muted)}
+  footer{color:var(--muted);font-size:13px;padding:18px 0;text-align:center}
+
+  /* Modal */
+  .modal-backdrop{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.55), rgba(2,6,23,0.8));display:none;align-items:center;justify-content:center;padding:20px;z-index:90}
+  .modal{max-width:900px;width:100%;background:#071225;padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+  .modal h2{margin:0 0 6px}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .howto{background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);color:#dff3ff}
+  .close{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
+
+  @media (max-width:640px){
+    .controls input[type="search"]{width:100%}
+    header{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#06344a,#0a7a8a);display:flex;align-items:center;justify-content:center;font-weight:800">BF</div>
+    <div>
+      <h1>Blox Fruits — Complete Items Guide</h1>
+      <div style="color:var(--muted);font-size:13px">Click any item to view exact "how to obtain" instructions (prices, NPCs, drops & quests) — compiled from your references.</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search items, e.g. 'Rengoku', 'Dragon', 'Dark Step', 'Kabucha'..." />
+      <select id="categoryFilter">
+        <option value="all">All categories</option>
+        <option value="fruit">Fruits</option>
+        <option value="sword">Swords</option>
+        <option value="gun">Guns</option>
+        <option value="style">Fighting Styles</option>
+      </select>
+      <select id="rarityFilter">
+        <option value="all">All rarities</option>
+        <option value="common">Common</option>
+        <option value="uncommon">Uncommon</option>
+        <option value="rare">Rare</option>
+        <option value="legendary">Legendary</option>
+        <option value="mythical">Mythical</option>
+        <option value="starter">Starter</option>
+        <option value="advanced">Advanced</option>
+        <option value="endgame">Endgame</option>
+      </select>
+    </div>
+
+    <div class="summary">Showing <span id="count">0</span> items — type to filter or choose a category.</div>
+
+    <div id="grid" class="grid"></div>
+
+    <footer>Tip: Click an item card to open details. Use the filters to narrow results by category or rarity.</footer>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalCard">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2 id="modalTitle">Item</h2>
+          <div id="modalRarity" class="meta">Category • Rarity</div>
+        </div>
+        <div>
+          <button class="close" onclick="closeModal()">✕</button>
+        </div>
+      </div>
+      <div class="howto" id="modalHowto">How to obtain...</div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+        <div class="small">Category:</div><div id="modalCategory" class="cat-pill" style="background:rgba(255,255,255,0.02);padding:6px 10px;border-radius:999px"></div>
+        <div style="flex:1;text-align:right"><button onclick="copyHowto()" style="padding:8px 10px;border-radius:8px;border:0;background:var(--accent);color:#052126;cursor:pointer">Copy how-to</button></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===== DATA =====
+   Combined from your references given in chat messages.
+   Each object: id, name, category (fruit/sword/gun/style), rarity, howto (detailed)
+*/
+const items = [
+  /* ----- FIGHTING STYLES (from provided reference) ----- */
+  {id:'combat', name:'Combat', category:'style', rarity:'Starter', howto:'Default starter style.'},
+  {id:'dark-step', name:'Dark Step', category:'style', rarity:'Starter', howto:'Buy from Dark Step Teacher (Pirate Village, First Sea) – 150k Beli.'},
+  {id:'water-kung-fu', name:'Water Kung Fu', category:'style', rarity:'Starter', howto:'Buy from Water Kung Fu Teacher (Underwater City, First Sea) – 750k Beli.'},
+  {id:'electric-style', name:'Electric (style)', category:'style', rarity:'Starter', howto:'Buy from Mad Scientist (Skylands, First Sea) – 500k Beli.'},
+  {id:'dragon-breath', name:'Dragon Breath', category:'style', rarity:'Starter', howto:'Buy from Sabi (Mansion, Second Sea) – 1,500 Fragments.'},
+  {id:'superhuman', name:'Superhuman', category:'style', rarity:'Advanced', howto:'Max mastery (≥300) in Dark Step, Water Kung Fu, Electric, Dragon Breath → buy from Martial Arts Master (Snow Mountain, Second Sea) – 3M Beli.'},
+  {id:'death-step', name:'Death Step', category:'style', rarity:'Advanced', howto:'Library Key (Ice Castle boss drop) + Dark Step M400 → Phoeyu NPC (Ice Castle) – 2.5M Beli + 5k Fragments.'},
+  {id:'sharkman-karate', name:'Sharkman Karate', category:'style', rarity:'Advanced', howto:'Sharkman Scroll (Tide Keeper quest) + Water Kung Fu M400 → Daigrock (Forgotten Island) – 2.5M Beli + 5k Fragments.'},
+  {id:'electric-claw', name:'Electric Claw', category:'style', rarity:'Advanced', howto:'Quest from Previous Hero (Floating Turtle) + Electric M400 → 3M Beli + 5k Fragments.'},
+  {id:'dragon-talon', name:'Dragon Talon', category:'style', rarity:'Advanced', howto:'Dragon Talon Key (Hydra Island, Uzoth) + Dragon Breath M400 → 3M Beli + 5k Fragments.'},
+  {id:'godhuman', name:'Godhuman', category:'style', rarity:'Endgame', howto:'M400 on Superhuman, Death Step, Sharkman Karate, Electric Claw, Dragon Talon + rare mats → Ancient Monk (Floating Turtle) – 5M Beli + 5k Fragments.'},
+  {id:'sanguine-art', name:'Sanguine Art', category:'style', rarity:'Endgame', howto:'Archaeologist Raid Quest (Third Sea) + Blood Bottles, Bones, Dragon Scales → Secret Lab NPC – 5M Beli + 5k Fragments.'},
+
+  /* ----- SWORDS (from provided reference & earlier lists) ----- */
+  {id:'cutlass', name:'Cutlass', category:'sword', rarity:'Common', howto:'Buy from Sword Dealer (First Sea) – 1k Beli.'},
+  {id:'katana', name:'Katana', category:'sword', rarity:'Common', howto:'Buy from Sword Dealer (First Sea) – 1k Beli.'},
+  {id:'dual-katana', name:'Dual Katana', category:'sword', rarity:'Common', howto:'Buy from Sword Dealer (First Sea) – 12k Beli.'},
+  {id:'iron-mace', name:'Iron Mace', category:'sword', rarity:'Uncommon', howto:'Buy from Weapon Dealer (First Sea) – 25k Beli.'},
+  {id:'shark-saw', name:'Shark Saw', category:'sword', rarity:'Uncommon', howto:'Drop from Saw boss (First Sea).'},
+  {id:'triple-katana', name:'Triple Katana', category:'sword', rarity:'Uncommon', howto:'Buy from Sword Dealer of the West (First Sea) – 60k Beli.'},
+  {id:'twin-hooks', name:'Twin Hooks', category:'sword', rarity:'Uncommon', howto:'Buy from Sword Dealer of the West (Third Sea) – 600k Beli.'},
+  {id:'longsword', name:'Longsword', category:'sword', rarity:'Rare', howto:'Buy from Sword Dealer of the West (Second Sea) – 1M Beli.'},
+  {id:'gravity-cane', name:'Gravity Cane', category:'sword', rarity:'Rare', howto:'Buy from Sword Dealer of the West (Second Sea) – 2.5M Beli.'},
+  {id:'wardens-sword', name:'Warden’s Sword', category:'sword', rarity:'Rare', howto:'Drop from Chief Warden (Prison, First Sea).'},
+  {id:'trident', name:'Trident', category:'sword', rarity:'Rare', howto:'Drop from Fishman Lord (Underwater City, First Sea).'},
+  {id:'dual-headed-blade', name:'Dual-Headed Blade', category:'sword', rarity:'Rare', howto:'Drop from Pirate Millionaire (First Sea).'},
+  {id:'soul-cane', name:'Soul Cane', category:'sword', rarity:'Rare', howto:'Buy from Living Skeleton (Café, Second Sea) – 750k Beli.'},
+  {id:'pipe', name:'Pipe', category:'sword', rarity:'Rare', howto:'Drop from Vice Admiral (First Sea).'},
+  {id:'jitte', name:'Jitte', category:'sword', rarity:'Rare', howto:'Drop from Smoke Admiral (Second Sea).'},
+  {id:'dragon-trident', name:'Dragon Trident', category:'sword', rarity:'Rare', howto:'Drop from Dragon Crew Warrior NPCs (Second Sea).'},
+  {id:'saber', name:'Saber', category:'sword', rarity:'Legendary', howto:'Complete Saber Expert puzzle (First Sea).'},
+  {id:'koko', name:'Koko', category:'sword', rarity:'Legendary', howto:'Drop from Order boss (Second Sea).'},
+  {id:'bisento', name:'Bisento', category:'sword', rarity:'Legendary', howto:'Buy from Master Sword Dealer (First Sea) – 1.2M Beli.'},
+  {id:'pole-1', name:'Pole (1st Form)', category:'sword', rarity:'Legendary', howto:'Drop from Thunder God (Skylands).'},
+  {id:'saddi', name:'Saddi', category:'sword', rarity:'Legendary', howto:'Buy from Legendary Sword Dealer (Second Sea) – 2M Beli.'},
+  {id:'shisui', name:'Shisui', category:'sword', rarity:'Legendary', howto:'Buy from Legendary Sword Dealer (Second Sea) – 2M Beli.'},
+  {id:'wando', name:'Wando', category:'sword', rarity:'Legendary', howto:'Buy from Legendary Sword Dealer (Second Sea) – 2M Beli.'},
+  {id:'midnight-blade', name:'Midnight Blade', category:'sword', rarity:'Legendary', howto:'Buy from NPC at Café (Second Sea) – 1000 Fragments.'},
+  {id:'rengoku', name:'Rengoku', category:'sword', rarity:'Legendary', howto:'Obtain Hidden Key from Ice Admiral (Second Sea), open chest to get Rengoku.'},
+  {id:'pole-2', name:'Pole (2nd Form)', category:'sword', rarity:'Legendary', howto:'Upgrade Pole (1st Form) using fragments to obtain Pole (2nd Form).'},
+  {id:'dark-dagger', name:'Dark Dagger', category:'sword', rarity:'Legendary', howto:'Drop from Rip_Indra (Third Sea).'},
+  {id:'tushita', name:'Tushita', category:'sword', rarity:'Legendary', howto:'From Longma Boss (Third Sea) after completing related quest.'},
+  {id:'yama', name:'Yama', category:'sword', rarity:'Legendary', howto:'Puzzle sword (Third Sea) — often requires multiple elite boss kills and puzzle steps.'},
+  {id:'canvander', name:'Canvander', category:'sword', rarity:'Legendary', howto:'Drop from Beautiful Pirate (Third Sea).'},
+  {id:'buddy-sword', name:'Buddy Sword', category:'sword', rarity:'Legendary', howto:'Drop from Cake Queen (Third Sea).'},
+  {id:'spikey-trident', name:'Spikey Trident', category:'sword', rarity:'Legendary', howto:'Drop from Don Swan (Third Sea).'},
+  {id:'fox-lamp', name:'Fox Lamp', category:'sword', rarity:'Legendary', howto:'Drop from Kitsune Island event (Third Sea).'},
+  {id:'dark-blade', name:'Dark Blade (Yoru)', category:'sword', rarity:'Mythical', howto:'Gamepass only (paid; usually costs ~1200 Robux).'},
+  {id:'ttk', name:'True Triple Katana (TTK)', category:'sword', rarity:'Mythical', howto:'Requires Saddi + Shisui + Wando, then buy from Mysterious Man (Second Sea) – 2M Beli.'},
+  {id:'cursed-dual-katana', name:'Cursed Dual Katana (CDK)', category:'sword', rarity:'Mythical', howto:'Complete Yama + Tushita puzzles (Third Sea) to obtain CDK.'},
+  {id:'hallow-scythe', name:'Hallow Scythe', category:'sword', rarity:'Mythical', howto:'Drop from Soul Reaper (Third Sea, sometimes event-limited).'},
+
+  /* ----- GUNS ----- */
+  {id:'slingshot', name:'Slingshot', category:'gun', rarity:'Common', howto:"Buy from Usopp's Cousin (First Sea) – 5k Beli."},
+  {id:'flintlock', name:'Flintlock', category:'gun', rarity:'Uncommon', howto:"Buy from Usopp's Cousin (First Sea) – 10k Beli."},
+  {id:'musket', name:'Musket', category:'gun', rarity:'Uncommon', howto:"Buy from Usopp's Cousin (First Sea) – 15k Beli."},
+  {id:'acidum-rifle', name:'Acidum Rifle', category:'gun', rarity:'Rare', howto:'Drop from Factory (Second Sea) with moderate chance.'},
+  {id:'bizarre-revolver', name:'Bizarre Revolver', category:'gun', rarity:'Rare', howto:'Buy from El Rodolfo (Cursed Ship, Second Sea) – may require Ectoplasm (25) or similar materials.'},
+  {id:'cannon', name:'Cannon', category:'gun', rarity:'Rare', howto:'Drop from Diamond boss (Second Sea).'},
+  {id:'dual-flintlock', name:'Dual Flintlock', category:'gun', rarity:'Rare', howto:'Drop from certain bosses in Second Sea.'},
+  {id:'magma-blaster', name:'Magma Blaster', category:'gun', rarity:'Rare', howto:'Drop from Magma Admiral (First/Second Sea).'},
+
+  {id:'bazooka', name:'Bazooka', category:'gun', rarity:'Legendary', howto:'Drop from Wysper boss (First Sea) with a small drop rate.'},
+  {id:'kabucha', name:'Kabucha', category:'gun', rarity:'Legendary', howto:'Buy from Usoapp (Second Sea) – 1,500 Fragments.'},
+  {id:'serpent-bow', name:'Serpent Bow', category:'gun', rarity:'Legendary', howto:'Drop from Island Empress (Third Sea).'},
+  {id:'venom-bow', name:'Venom Bow', category:'gun', rarity:'Legendary', howto:'Drop from Hydra event boss (Third Sea).'},
+  {id:'dragonstorm', name:'Dragonstorm', category:'gun', rarity:'Legendary', howto:'Rare drop from Dragon Boss (Third Sea).'},
+  {id:'skull-guitar', name:'Skull Guitar (Soul Guitar)', category:'gun', rarity:'Mythical', howto:'Complete Puzzle Quest (Third Sea) — requires many materials (Bones, Ectoplasm, Dark Frags, etc.).'},
+
+  /* ----- FRUITS (as per combined lists earlier) ----- */
+  // Common / Natural
+  {id:'rocket', name:'Rocket (Kilo→Rocket)', category:'fruit', rarity:'Common', howto:'Common natural fruit — spawn from fruit spawns on islands or buy from Fruit Dealer when available.'},
+  {id:'spin', name:'Spin', category:'fruit', rarity:'Common', howto:'Common — random fruit spawn on islands or buy from dealer.'},
+  {id:'blade-fruit', name:'Blade (fruit)', category:'fruit', rarity:'Common', howto:'Common — island fruit spawn or Blox Fruit Dealer.'},
+  {id:'spring', name:'Spring', category:'fruit', rarity:'Common', howto:'Common — island spawn or dealer.'},
+  {id:'bomb', name:'Bomb (Bomu)', category:'fruit', rarity:'Common', howto:'Buy from Blox Fruit Dealer or find in the world; common Gacha spawn.'},
+  {id:'spike-fruit', name:'Spike', category:'fruit', rarity:'Common', howto:'Obtain via Blox Fruit Dealer, gacha or spawn.'},
+
+  // Uncommon / Natural
+  {id:'diamond', name:'Diamond', category:'fruit', rarity:'Uncommon', howto:'Uncommon fruit — spawn or Blox Fruit Dealer (rarer stock).'},
+  // Rare / Legendary / Mythical naturals
+  {id:'rubber', name:'Rubber', category:'fruit', rarity:'Rare', howto:'Rare — island spawns or vendor; strong early-mid game fruit.'},
+  {id:'ghost', name:'Ghost', category:'fruit', rarity:'Rare', howto:'Rare — spawn or vendor; formerly Revive.'},
+  {id:'quake', name:'Quake', category:'fruit', rarity:'Legendary', howto:'Legendary — rare Dealer stock, rare spawn or events.'},
+  {id:'gravity', name:'Gravity', category:'fruit', rarity:'Mythical', howto:'Mythical — very rare spawn or endgame content; high value.'},
+  {id:'shadow', name:'Shadow', category:'fruit', rarity:'Mythical', howto:'Mythical — rare spawn or event; high value.'},
+  {id:'venom-fruit', name:'Venom', category:'fruit', rarity:'Mythical', howto:'Mythical — very rare spawn, often traded.'},
+  {id:'control-fruit', name:'Control', category:'fruit', rarity:'Mythical', howto:'Mythical — rare, usually high-priced in Dealer or trading.'},
+  {id:'spirit-fruit', name:'Spirit', category:'fruit', rarity:'Mythical', howto:'Mythical — rare spawn / event; endgame fruit.'},
+
+  // Elemental
+  {id:'smoke', name:'Smoke', category:'fruit', rarity:'Common', howto:'Logia/Elemental — island spawn or Dealer.'},
+  {id:'flame', name:'Flame (Mera)', category:'fruit', rarity:'Uncommon', howto:'Elemental — often available at Dealer or spawn.'},
+  {id:'ice-fruit', name:'Ice', category:'fruit', rarity:'Uncommon', howto:'Elemental — spawn or dealer; useful PvP fruit.'},
+  {id:'sand', name:'Sand', category:'fruit', rarity:'Uncommon', howto:'Elemental — spawn or vendor.'},
+  {id:'dark-fruit', name:'Dark', category:'fruit', rarity:'Uncommon', howto:'Elemental — Dealer stock or spawn.'},
+  {id:'light', name:'Light', category:'fruit', rarity:'Rare', howto:'Logia — Dealer stock or rare spawn.'},
+  {id:'magma', name:'Magma', category:'fruit', rarity:'Rare', howto:'Elemental — Dealer stock or spawn; strong for grinding.'},
+  {id:'rumble', name:'Rumble', category:'fruit', rarity:'Legendary', howto:'Legendary — rare Dealer stock or event spawn.'},
+  {id:'blizzard', name:'Blizzard', category:'fruit', rarity:'Legendary', howto:'Legendary — rare spawn, Dealer sometimes stocks it.'},
+  {id:'dough', name:'Dough', category:'fruit', rarity:'Mythical', howto:'Mythical — extremely rare spawn; high trading value.'},
+  {id:'gas', name:'Gas', category:'fruit', rarity:'Mythical', howto:'Mythical — rare spawn / Dealer.'},
+
+  // Beast fruits (subset)
+  {id:'falcon-fruit', name:'Falcon', category:'fruit', rarity:'Uncommon', howto:'Beast (older listing) — spawn or vendor depending on update.'},
+  {id:'buddha', name:'Buddha', category:'fruit', rarity:'Legendary', howto:'Legendary Beast — Dealer stock or spawn; very valuable.'},
+  {id:'phoenix', name:'Phoenix', category:'fruit', rarity:'Legendary', howto:'Legendary Beast — very rare spawn or Dealer; high-demand fruit.'},
+  {id:'dragon-fruit', name:'Dragon (Beast)', category:'fruit', rarity:'Mythical', howto:'Mythical — extremely rare spawn / Dealer; endgame-level value.'},
+  {id:'leopard', name:'Leopard', category:'fruit', rarity:'Mythical', howto:'Mythical — one of the most expensive fruits; buy from Dealer or trade.'},
+  {id:'mammoth', name:'Mammoth', category:'fruit', rarity:'Mythical', howto:'Mythical Beast — very rare spawn or trade.'},
+  {id:'kitsune', name:'Kitsune', category:'fruit', rarity:'Mythical', howto:'Mythical — rare, usually Dealer/trade only.'},
+  {id:'t-rex', name:'T-Rex', category:'fruit', rarity:'Mythical', howto:'Mythical — very rare spawn or trade.'},
+  {id:'yeti', name:'Yeti', category:'fruit', rarity:'Mythical', howto:'Mythical — rarely available on Dealer or trading screens.'},
+
+  // Some commonly referenced or renamed fruits (short notes)
+  {id:'sound', name:'Sound', category:'fruit', rarity:'Legendary', howto:'Legendary — Dealer spawn or event; known as a potent fruit.'},
+  {id:'portal', name:'Portal', category:'fruit', rarity:'Legendary', howto:'Legendary — sometimes listed as rare Dealer stock or event reward.'},
+  {id:'love', name:'Love', category:'fruit', rarity:'Legendary', howto:'Legendary — rare Dealer spawn or event.'},
+
+  // fallback/placeholder for smaller/old/removed fruits
+  {id:'removed-or-old', name:'Obsolete / Removed Fruits', category:'fruit', rarity:'N/A', howto:'Several fruits were reworked or replaced across updates (e.g., Chop→Blade, Kilo→Rocket, Revive→Ghost, etc.). These cannot be reliably obtained anymore in their original forms.'}
+];
+
+/* ===== Render and UI ===== */
+const grid = document.getElementById('grid');
+const searchEl = document.getElementById('search');
+const catFilter = document.getElementById('categoryFilter');
+const rarityFilter = document.getElementById('rarityFilter');
+const countEl = document.getElementById('count');
+
+function render(list){
+  grid.innerHTML = '';
+  for(const it of list){
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.type = 'button';
+    card.onclick = ()=>openModal(it);
+    card.innerHTML = `
+      <div class="cat-pill">${capitalize(it.category)}</div>
+      <div class="title">${it.name}</div>
+      <div class="small">${shorten(it.howto, 110)}</div>
+      <div class="rarity">${it.rarity}</div>
+    `;
+    grid.appendChild(card);
+  }
+  countEl.textContent = list.length;
+}
+
+function capitalize(s){ if(!s) return ''; return s.charAt(0).toUpperCase()+s.slice(1); }
+function shorten(text, n){ if(!text) return ''; return text.length>n ? text.slice(0,n-1)+'…' : text; }
+
+/* Filtering logic */
+function applyFilters(){
+  const q = searchEl.value.trim().toLowerCase();
+  const cat = catFilter.value;
+  const rar = rarityFilter.value;
+  const out = items.filter(it=>{
+    if(cat !== 'all' && it.category !== cat) return false;
+    if(rar !== 'all' && it.rarity.toLowerCase() !== rar) return false;
+    if(!q) return true;
+    // search in name, category, rarity, howto
+    return (it.name && it.name.toLowerCase().includes(q))
+        || (it.category && it.category.toLowerCase().includes(q))
+        || (it.rarity && it.rarity.toLowerCase().includes(q))
+        || (it.howto && it.howto.toLowerCase().includes(q));
+  });
+  render(out);
+}
+
+/* Modal handlers */
+const modal = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const modalRarity = document.getElementById('modalRarity');
+const modalHowto = document.getElementById('modalHowto');
+const modalCategory = document.getElementById('modalCategory');
+
+function openModal(it){
+  modalTitle.textContent = it.name;
+  modalRarity.textContent = `${capitalize(it.category)} • ${it.rarity}`;
+  modalHowto.textContent = it.howto;
+  modalCategory.textContent = capitalize(it.category);
+  modal.style.display = 'flex';
+  // Update URL hash for convenience
+  history.replaceState(null, '', '#'+it.id);
+}
+
+function closeModal(){
+  modal.style.display = 'none';
+  history.replaceState(null, '', location.pathname+location.search);
+}
+
+function copyHowto(){
+  const text = `${modalTitle.textContent} — ${modalHowto.textContent}`;
+  navigator.clipboard?.writeText(text).then(()=> alert('Copied how-to to clipboard.')).catch(()=> alert('Unable to copy.'));
+}
+
+/* Events */
+searchEl.addEventListener('input', applyFilters);
+catFilter.addEventListener('change', applyFilters);
+rarityFilter.addEventListener('change', applyFilters);
+window.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+
+/* Init render */
+render(items);
+
+/* Open item if url hash present */
+window.addEventListener('load', ()=>{
+  const id = location.hash.replace('#','');
+  if(id){
+    const it = items.find(x => x.id === id);
+    if(it) openModal(it);
+  }
+});
+</script>
+</body>
+</html>
